@@ -1,0 +1,34 @@
+# Offline demo project: runs against fixtures.json with the mock LLM. No network, no cost.
+name: demo-ai-marketing
+research_question: What prevents early-stage founders from successfully delegating marketing work to AI?
+thesis: Early-stage founders try to use AI to do marketing they cannot staff; something prevents this from working.
+audience:
+  description: Solo, technical and first-time founders of bootstrapped, pre-seed and seed startups without marketing staff.
+  include: [solo founders, technical founders, first-time founders, bootstrapped startups]
+  exclude: [enterprise marketing departments, agencies, vendors]
+exclusions: [promotional posts, affiliate content, hypothetical problems]
+seed_topics:
+  - AI marketing solo founder
+  - AI generated marketing content startup
+  - marketing automation workflow founder
+  - founder marketing strategy AI
+  - AI marketing agents stopped using
+communities:
+  reddit: [SaaS, startups, SideProject]
+sources:
+  hackernews: {enabled: true}
+  reddit: {enabled: true}
+  github: {enabled: true}
+  web: {enabled: true}
+search: {provider: mock}
+models:
+  fast: {provider: mock, model: mock}
+  extraction: {provider: mock, model: mock}
+  synthesis: {provider: mock, model: mock}
+limits:
+  max_documents: 60
+  max_research_rounds: 2
+  cluster_similarity_threshold: 0.12
+  min_relevance: 0.02
+  min_cluster_contributors: 2
+budget: {total_usd: 0.0}
