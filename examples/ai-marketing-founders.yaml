@@ -1,0 +1,100 @@
+# First research project. Everything market-specific lives here; the engine itself is market-agnostic.
+# Copy with `mpi init <name>` and edit, or run directly with `-c examples/ai-marketing-founders.yaml`.
+name: ai-marketing-founders
+
+research_question: >
+  What prevents early-stage founders from successfully delegating marketing work to AI and building
+  effective AI-powered marketing teams?
+
+thesis: >
+  Early-stage founders increasingly try to do marketing with AI (content generation, marketing agents,
+  autonomous workflows) instead of hiring. We want to discover, from behavioural evidence, what they are
+  trying to accomplish, where it breaks down, what they have tried, and what they pay for. No specific
+  problem (positioning, context, content quality, orchestration or otherwise) is assumed.
+
+context: >
+  The researcher builds products for founders. The engine must not validate any existing product idea, and
+  product alignment is not part of the scoring.
+
+audience:
+  description: >
+    Solo founders, technical founders and first-time founders of bootstrapped, pre-seed or seed-stage
+    startups, and small teams without a dedicated marketing department, who use or are experimenting with AI
+    for marketing (AI-generated content, marketing agents, autonomous workflows) or to replace/supplement a
+    marketing hire.
+  include:
+    - solo founders and technical founders
+    - first-time startup founders
+    - bootstrapped, pre-seed and seed-stage startups
+    - small teams without dedicated marketing staff
+    - founders already using AI to build products (e.g. vibe coding)
+    - founders experimenting with AI marketing content, agents or autonomous workflows
+    - founders replacing or supplementing marketing hires with AI
+  exclude:
+    - established enterprise marketing departments
+    - marketing agencies and freelancers selling services
+    - vendors promoting their own tools
+    - students or hobbyists with no product
+
+exclusions:
+  - traditional product-marketing stakeholder management problems
+  - generic marketing complaints unrelated to the target audience
+  - promotional posts masquerading as customer experiences
+  - affiliate content and manufactured testimonials
+  - hypothetical problems without supporting behavioural evidence
+
+# Neutral activity areas, NOT problem hypotheses. Run verbatim as baseline queries; the LLM adds more.
+seed_topics:
+  - using AI for marketing as a solo founder
+  - AI marketing agents for my startup
+  - automating marketing with n8n and AI
+  - replaced marketing hire with AI
+  - AI generated content for SaaS launch
+  - how I do marketing for my side project with ChatGPT
+  - Claude for startup marketing workflow
+  - stopped using AI writing tool
+  - founder marketing stack 2026
+  - vibe coded app now need customers
+
+communities:
+  reddit: [SaaS, SideProject, startups, ClaudeAI, n8n, AI_Agents, vibecoding, indiehackers, Entrepreneur]
+
+sources:
+  hackernews: {enabled: true, max_results_per_query: 20}
+  reddit: {enabled: true, max_results_per_query: 15, options: {time: year}}   # needs REDDIT_* credentials
+  github: {enabled: true, max_results_per_query: 15}                         # GITHUB_TOKEN recommended
+  producthunt: {enabled: true}                                               # needs PRODUCTHUNT_TOKEN
+  web: {enabled: true}   # generic fetcher (robots.txt respected) for blogs, Indie Hackers etc.
+
+search:
+  provider: tavily        # tavily | brave | none
+  max_results: 10
+  blocked_domains: []
+
+models:
+  fast:       {provider: anthropic, model: claude-haiku-5-5,  effort: low,    max_tokens: 4096}
+  extraction: {provider: anthropic, model: claude-sonnet-5-5, effort: medium, max_tokens: 8192}
+  synthesis:  {provider: anthropic, model: claude-opus-5-5,   effort: high,   max_tokens: 16000}
+
+embeddings:
+  provider: local         # local (free) | openai (text-embedding-3-small; better semantic grouping, ~$0.01/run)
+  dimensions: 512
+
+budget:
+  total_usd: 20
+
+limits:
+  max_queries_initial: 30
+  max_documents: 300
+  max_comments_per_document: 60
+  max_research_rounds: 2
+  max_clusters_to_expand: 6
+  min_marginal_discovery_rate: 0.15
+
+scoring:   # initial weights, not validated measurements
+  independent_frequency: 0.25
+  severity: 0.20
+  spending: 0.20
+  recurring: 0.15
+  workaround_effort: 0.10
+  competitive_gap: 0.10
