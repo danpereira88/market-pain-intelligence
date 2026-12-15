@@ -116,6 +116,10 @@ def export_records(lines: Iterable[str]) -> Iterator[str]:
         expected = earlier.version + 1 if earlier else 1
         if record.version != expected or (earlier and record.observed_on < earlier.observed_on):
             raise ValueError(f"{record.observation_id}: expected version {expected} in observation date order")
+        if earlier:
+            for field in ("product", "workflow", "provider", "provider_role"):
+                if getattr(record, field) != getattr(earlier, field):
+                    raise ValueError(f"{record.observation_id} v{record.version}: {field} changed; use a new observation_id")
         previous = record
     for record in ordered:
         yield json.dumps(record.model_dump(), sort_keys=True, separators=(",", ":"), ensure_ascii=True)

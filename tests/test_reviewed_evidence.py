@@ -104,3 +104,21 @@ def test_rejects_inconsistent_history(records, change):
     else:
         second["observed_on"] = "2026-12-14"
     assert invoke([first, second]).exit_code != 0
+
+
+@pytest.mark.parametrize("field", ["product", "workflow", "provider", "provider_role"])
+def test_repurposed_identity_fails_before_cli_emits_records(records, field):
+    second = next(r for r in records if r["version"] == 2)
+    second[field] = "Changed identity"
+    result = invoke(records)
+    assert result.exit_code != 0
+    assert result.output.strip() == f"Error: overtime.smart-account v2: {field} changed; use a new observation_id"
+
+
+def test_revised_evidence_and_deployment_keep_identity(records):
+    first, second = [r for r in records if r["observation_id"] == "overtime.smart-account"]
+    second["deployment"] = "unknown"
+    first["deployment"] = "prelaunch"  # Exercise a status revision in this test input only.
+    result = invoke([first, second])
+    assert result.exit_code == 0
+    assert list(map(json.loads, result.output.splitlines())) == [first, second]
