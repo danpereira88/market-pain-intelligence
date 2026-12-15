@@ -61,3 +61,5 @@ The design, the external APIs and the cost model are in [docs/ARCHITECTURE.md](d
 - **Counter-evidence.** Each major cluster gets disconfirming searches, and the contradictions appear prominently in the report and on its card.
 - **Missing evidence lowers confidence, not score.** Scores are a weighted average over the components that have evidence, and confidence reflects coverage, contributor depth and source diversity.
 - **Platform terms.** Reddit and Product Hunt are accessed only through their official APIs. G2, Capterra, LinkedIn and X are never scraped. robots.txt is honoured, and authentication walls and rate limits are respected.
+
+For the offline JSONL command and record format, see [Export manually reviewed evidence](docs/REVIEWED_EVIDENCE.md).
