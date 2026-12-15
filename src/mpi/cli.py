@@ -42,6 +42,19 @@ def main(verbose: bool) -> None:
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, format="%(levelname)s %(message)s")
 
 
+@main.command("export-reviewed")
+@click.argument("ledger", type=click.File("r", encoding="utf-8"))
+def export_reviewed(ledger) -> None:
+    """Validate a reviewed JSONL ledger and export all versions to stdout."""
+    from .reviewed_evidence import export_records
+
+    try:
+        for line in export_records(ledger):
+            click.echo(line)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
 @main.command()
 @click.argument("name")
 @click.option("--from-example", default="ai-marketing-founders", show_default=True)
