@@ -1,0 +1,440 @@
+{
+  "as_of": "2026-12-18",
+  "scope": "Public evidence discovery for senior B2B technology product marketing, marketing operators and founders",
+  "kind": "manual_research_backlog",
+  "paid_api_cost_usd": 0,
+  "priority_definitions": {
+    "A": "First-wave / greatest relevance to B2B PMM authority",
+    "B": "Second-wave / test after first-wave",
+    "C": "Watchlist / weak wedge or lower fit"
+  },
+  "status_definitions": {
+    "R": "Repeated reports across selected sources; not prevalence or verified independent identities",
+    "O": "Observed pain or limitation in one principal account; other links may supply context",
+    "W": "Observed workaround or job, but pain severity not established",
+    "C": "Conflicted, interested-party, indirect, or mixed evidence"
+  },
+  "limitations": [
+    "Purposeful public web discovery, not representative sampling or a completed paid MPI run.",
+    "Anonymized forum accounts and product reviews cannot establish identity, frequency, budgets, or willingness to pay. Reviews may be selected or incentivized; never treat vendor/builder accounts as independent demand validation.",
+    "Sources can support multiple related candidates; 28 candidates are not 28 independent market segments or confirmed product opportunities.",
+    "Published qualitative study concerns adjacent research tasks; it is not evidence of marketing-specific error rates.",
+    "No raw Anthropic/Stripe dataset aggregation conducted in this sprint; prior economic-index note is context only.",
+    "Use only public/licensed or synthetic data; obtain authorization for any private customer evidence."
+  ],
+  "candidates": [
+    {
+      "id": "AI-MKT-01",
+      "cluster": "Customer intelligence",
+      "problem": "Extract cross-call insights at scale",
+      "priority": "A",
+      "evidence_status": "R",
+      "observed_signal": "PMMs describe manually exporting sales conversations and running LLM analysis; one asks about paid expert help but prefers a reusable internal workflow.",
+      "source_urls": [
+        "https://www.reddit.com/r/ProductMarketing/comments/1low5vj/analyzing_sales_transcripts_at_scale/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1gbgagb/",
+        "https://www.g2.com/products/gong/reviews?view=Schedule"
+      ],
+      "incumbent_and_counterevidence": "Gong already records, summarizes and searches; test whether cross-account patterns are missed or take excessive effort.",
+      "proposed_experiment": "Compare 30 authorized or synthetic calls using manual and evidence-linked extraction; measure analyst minutes, precision and account coverage."
+    },
+    {
+      "id": "AI-MKT-02",
+      "cluster": "Customer intelligence",
+      "problem": "Verify exact quotes and speaker attribution",
+      "priority": "A",
+      "evidence_status": "R",
+      "observed_signal": "Researcher reports fabricated details and interviewer/participant mix-ups; published qualitative research finds quotation reliability issues. Adjacent research, not a PMM prevalence estimate.",
+      "source_urls": [
+        "https://www.reddit.com/r/UXResearch/comments/1vf5fr6/what_does_your_checking_step_look_like_when_ai/",
+        "https://www.nature.com/articles/s41598-025-18969-w",
+        "https://www.reddit.com/r/UXResearch/comments/1muutp9/has_anyone_had_success_in_getting_ai_to_conduct_a/"
+      ],
+      "incumbent_and_counterevidence": "Dovetail and other research tools connect insights to source materials; benchmark that capability.",
+      "proposed_experiment": "Seed contradictory statements and close paraphrases; measure exact-span and correct-speaker rate plus review time."
+    },
+    {
+      "id": "AI-MKT-03",
+      "cluster": "Customer intelligence",
+      "problem": "Check theme completeness and disconfirming evidence",
+      "priority": "A",
+      "evidence_status": "R",
+      "observed_signal": "Researchers identify an extra checking step and uncertainty about AI-derived themes.",
+      "source_urls": [
+        "https://www.reddit.com/r/UXResearch/comments/1xmr0zj/ai_summarizes_my_research_interviews_in_seconds_i/",
+        "https://www.reddit.com/r/UXResearch/comments/1muutp9/has_anyone_had_success_in_getting_ai_to_conduct_a/",
+        "https://www.reddit.com/r/UXResearch/comments/1vf5fr6/what_does_your_checking_step_look_like_when_ai/"
+      ],
+      "incumbent_and_counterevidence": "Research repositories and manual coding already address parts of this; compare against human-coded themes rather than treating AI output as ground truth.",
+      "proposed_experiment": "Inject minority views into a labeled corpus; measure omission and contradiction recall."
+    },
+    {
+      "id": "AI-MKT-04",
+      "cluster": "Win/loss",
+      "problem": "Reconcile CRM reason fields with actual deal evidence",
+      "priority": "A",
+      "evidence_status": "R",
+      "observed_signal": "PMMs report dropdown reasons conflicting with call evidence; DIY structured sheets and LLM analysis are attempted.",
+      "source_urls": [
+        "https://www.reddit.com/r/ProductMarketing/comments/1yh6cvx/winloss_analysis/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1tpkzzs/b2b_any_lets_talk_winloss_analysis/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1roqkvq/b2b_saas_where_can_i_find_affordable_winloss/"
+      ],
+      "incumbent_and_counterevidence": "Win/loss platforms and call analysis already exist; the wedge is transparent discrepancy flags and affordable workflow.",
+      "proposed_experiment": "Compare manual CRM labels with independently adjudicated transcripts; measure flag precision and review minutes."
+    },
+    {
+      "id": "AI-MKT-05",
+      "cluster": "Competitive intelligence",
+      "problem": "Keep competitor pricing and capabilities fresh",
+      "priority": "A",
+      "evidence_status": "R",
+      "observed_signal": "Small PMM teams report repetitive updates and outdated field materials.",
+      "source_urls": [
+        "https://www.reddit.com/r/ProductMarketing/comments/1whldj3/b2b_saas_how_are_you_automating_competitive/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1r2sk96/b2b_b2c_ai_pmm_why_static_battlecards_are_where/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1yao11x/b2b_saas_advice_needed_are_you_maintaining/",
+        "https://www.g2.com/products/klue/reviews"
+      ],
+      "incumbent_and_counterevidence": "Klue and Crayon have automation; users also report benefits. Do not infer unmet demand merely from stale cards.",
+      "proposed_experiment": "Monitor public competitor changelogs/pricing pages and timestamp evidence; score change detection precision and time to update."
+    },
+    {
+      "id": "AI-MKT-06",
+      "cluster": "Competitive intelligence",
+      "problem": "Filter noise from competitor alerts",
+      "priority": "A",
+      "evidence_status": "O",
+      "observed_signal": "A review reports irrelevant alerts; maintaining breadth creates workload for a small team.",
+      "source_urls": [
+        "https://www.g2.com/products/klue/reviews",
+        "https://www.reddit.com/r/ProductMarketing/comments/1yao11x/b2b_saas_advice_needed_are_you_maintaining/"
+      ],
+      "incumbent_and_counterevidence": "Klue includes alert tuning; determine if rule-based filtering is sufficient.",
+      "proposed_experiment": "Create buyer-context impact rubric; compare all changes vs filtered digest on useful-alert precision and missed critical changes."
+    },
+    {
+      "id": "AI-MKT-07",
+      "cluster": "Competitive intelligence",
+      "problem": "Make battlecards specific to buyer, product and deal",
+      "priority": "A",
+      "evidence_status": "O",
+      "observed_signal": "Some reviewed AI battlecards need product-specific editing; generic freshness is not enough.",
+      "source_urls": [
+        "https://www.g2.com/products/klue/reviews",
+        "https://www.reddit.com/r/ProductMarketing/comments/1r2sk96/b2b_b2c_ai_pmm_why_static_battlecards_are_where/"
+      ],
+      "incumbent_and_counterevidence": "Klue is an incumbent with useful cards and integrations; segment relevance is a testable dimension, not a proven gap.",
+      "proposed_experiment": "Compare a generic card with evidence-grounded segment card; blinded seller relevance, accuracy and edit minutes."
+    },
+    {
+      "id": "AI-MKT-08",
+      "cluster": "Positioning",
+      "problem": "Turn customer language into segmented messaging",
+      "priority": "A",
+      "evidence_status": "W",
+      "observed_signal": "B2B practitioner manually tags language and groups themes; discussion emphasizes segmentation and proof. This establishes workflow, not necessarily dissatisfaction.",
+      "source_urls": [
+        "https://www.reddit.com/r/b2bmarketing/comments/1k5xs49/voice_of_the_customer_in_b2b_my_practical/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1xxx02p/b2b_cybersecurity_hows_messaging_management/"
+      ],
+      "incumbent_and_counterevidence": "Manual message mining, research tools, and LLMs can already extract themes.",
+      "proposed_experiment": "Produce ICP-specific message hypotheses with source spans; blind-rate fit, evidence coverage and edit effort."
+    },
+    {
+      "id": "AI-MKT-09",
+      "cluster": "Positioning",
+      "problem": "Keep positioning context consistent across generated assets",
+      "priority": "A",
+      "evidence_status": "O",
+      "observed_signal": "Practitioners discuss messaging management, moving between models, and cleaning up outputs.",
+      "source_urls": [
+        "https://www.reddit.com/r/ProductMarketing/comments/1xxx02p/b2b_cybersecurity_hows_messaging_management/",
+        "https://www.reddit.com/r/MarketingandAI/comments/1tbdu8i/claude_for_marketing_has_anyone_had_success/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1xjcrkm/how_do_you_use_ai_in_your_work_as_a_pmm/"
+      ],
+      "incumbent_and_counterevidence": "Project instructions, brand knowledge bases, and shared docs are obvious baselines.",
+      "proposed_experiment": "Create approved facts/positioning ledger; test ten asset drafts against plain prompts; count unsupported or inconsistent claims."
+    },
+    {
+      "id": "AI-MKT-10",
+      "cluster": "Enablement",
+      "problem": "Propagate positioning and product changes into collateral",
+      "priority": "B",
+      "evidence_status": "R",
+      "observed_signal": "Maintaining competitor and message collateral is recurring work; broader propagation is an inferred experiment.",
+      "source_urls": [
+        "https://www.reddit.com/r/ProductMarketing/comments/1whldj3/b2b_saas_how_are_you_automating_competitive/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1yao11x/b2b_saas_advice_needed_are_you_maintaining/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1xxx02p/b2b_cybersecurity_hows_messaging_management/"
+      ],
+      "incumbent_and_counterevidence": "Existing enablement and CI systems support content management; a version-impact map may be enough.",
+      "proposed_experiment": "Change one approved claim and evaluate whether all dependent assets are found; measure update coverage and time."
+    },
+    {
+      "id": "AI-MKT-11",
+      "cluster": "Content QA",
+      "problem": "Verify factual claims and citations in AI content",
+      "priority": "A",
+      "evidence_status": "R",
+      "observed_signal": "Practitioners report verification and editing as offsets to generation time; some still obtain net savings.",
+      "source_urls": [
+        "https://www.reddit.com/r/content_marketing/comments/1ulcvyd/the_real_bottleneck_of_ai_content_isnt_drafting/",
+        "https://www.reddit.com/r/digital_marketing/comments/1vruddx/has_ai_actually_saved_you_time_in_marketing_or/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1xjcrkm/how_do_you_use_ai_in_your_work_as_a_pmm/"
+      ],
+      "incumbent_and_counterevidence": "Manual fact checks and research-enabled assistants are strong baselines.",
+      "proposed_experiment": "Test a draft with known false claims and weak citations; measure false claim detection, source validity and time."
+    },
+    {
+      "id": "AI-MKT-12",
+      "cluster": "Marketing analytics",
+      "problem": "Make metric definitions and attribution discrepancies explicit",
+      "priority": "B",
+      "evidence_status": "R",
+      "observed_signal": "An agency practitioner reports abandoning a DIY agent due to mismatched attribution; channel teams separately describe platform-versus-GA4 differences.",
+      "source_urls": [
+        "https://www.reddit.com/r/digital_marketing/comments/1xny4p2/for_anyone_running_an_ai_marketing_agent_right/",
+        "https://www.reddit.com/r/PPC/comments/1wklcx7/how_do_you_compare_meta_and_google_ads_when_ga4/",
+        "https://www.g2.com/products/supermetrics/reviews"
+      ],
+      "incumbent_and_counterevidence": "Connectors aggregate data but different attribution windows and models do not have one magically correct answer.",
+      "proposed_experiment": "Build a definitions/reconciliation worksheet using synthetic reporting; count correctly explained differences and unsupported causal conclusions."
+    },
+    {
+      "id": "AI-MKT-13",
+      "cluster": "Marketing analytics",
+      "problem": "Validate AI-generated reporting narratives",
+      "priority": "B",
+      "evidence_status": "R",
+      "observed_signal": "Agency reports can contain wrong context/conclusions, but another practitioner reports a fast effective Claude workflow.",
+      "source_urls": [
+        "https://www.reddit.com/r/SocialMediaMarketing/comments/1wvuc4h/agency_owners_using_paid_social_reporting_tools/",
+        "https://www.reddit.com/r/digital_marketing/comments/1xny4p2/for_anyone_running_an_ai_marketing_agent_right/",
+        "https://www.reddit.com/r/DigitalMarketing/comments/1sig3qv/how_do_you_actually_handle_client_reporting/",
+        "https://www.g2.com/products/agencyanalytics/reviews"
+      ],
+      "incumbent_and_counterevidence": "AgencyAnalytics/report templates may already solve aggregation; test narrative QA rather than generic report generation.",
+      "proposed_experiment": "Seed metric shifts and known causes; compare narrative factual accuracy and analyst correction time."
+    },
+    {
+      "id": "AI-MKT-14",
+      "cluster": "AI search",
+      "problem": "Detect factually wrong brand descriptions in model answers",
+      "priority": "B",
+      "evidence_status": "C",
+      "observed_signal": "Former vendor employee reports incorrect brand representation; this is interested-party evidence, not independent demand validation.",
+      "source_urls": [
+        "https://www.reddit.com/r/growthmarketing/comments/1wo2gw0/ai_visibility_is_useless_if_llm_gets_your_brand/",
+        "https://www.g2.com/products/peec-ai/reviews",
+        "https://www.g2.com/products/profound/reviews?page=2"
+      ],
+      "incumbent_and_counterevidence": "Visibility suites already expose prompts and sources; accuracy checks may overlap.",
+      "proposed_experiment": "Build approved public brand fact sheet and classify sampled answers on coverage, factual error and citation traceability."
+    },
+    {
+      "id": "AI-MKT-15",
+      "cluster": "AI search",
+      "problem": "Account for variability across prompts, models and runs",
+      "priority": "B",
+      "evidence_status": "R",
+      "observed_signal": "Practitioners question whether tracking results reflect a stable signal and describe inconsistent manual/tool measurement.",
+      "source_urls": [
+        "https://www.reddit.com/r/seogrowth/comments/1vkjpgb/do_aivisibility_trackers_measure_anything_useful/",
+        "https://www.reddit.com/r/DigitalMarketing/comments/1t4ea97/nobody_can_actually_report_on_ai_search/",
+        "https://www.g2.com/products/profound/reviews?page=2"
+      ],
+      "incumbent_and_counterevidence": "Visibility tools sample prompts and providers; compare methodology rather than assume tracking is worthless.",
+      "proposed_experiment": "Repeat a stratified prompt set across allowed snapshots and report variation with sample sizes; no fake precision."
+    },
+    {
+      "id": "AI-MKT-16",
+      "cluster": "AI search",
+      "problem": "Translate visibility signals into testable actions",
+      "priority": "B",
+      "evidence_status": "O",
+      "observed_signal": "A product reviewer describes visibility insight without clear action; other reviewers find source/prompt data useful.",
+      "source_urls": [
+        "https://www.g2.com/products/peec-ai/reviews",
+        "https://www.g2.com/products/profound/reviews?page=2"
+      ],
+      "incumbent_and_counterevidence": "Peec/Profound already compete; evaluate usefulness of an evidence-based recommendation rather than new dashboard.",
+      "proposed_experiment": "For each weak answer generate one sourced hypothesis and a test plan; expert-rate actionability, avoid claiming causal ranking impact."
+    },
+    {
+      "id": "AI-MKT-17",
+      "cluster": "Research governance",
+      "problem": "Analyze sensitive customer conversations inside approved boundaries",
+      "priority": "B",
+      "evidence_status": "O",
+      "observed_signal": "A marketer describes confidentiality preventing use of consumer AI; enterprise permissions and integrations matter.",
+      "source_urls": [
+        "https://www.reddit.com/r/LanguageTechnology/comments/1amlb4r/",
+        "https://www.g2.com/products/dovetail-research-pty-ltd-dovetail/reviews",
+        "https://www.reddit.com/r/ProductMarketing/comments/1y499nt/should_pmm_have_access_to_customer_calls_sales/"
+      ],
+      "incumbent_and_counterevidence": "Approved enterprise or local analysis may work; permission decisions belong to data owners.",
+      "proposed_experiment": "Prototype only with synthetic data; document permission model, minimization, redaction, and loss of analytic utility."
+    },
+    {
+      "id": "AI-MKT-18",
+      "cluster": "Research governance",
+      "problem": "Get permissioned access to scattered customer evidence",
+      "priority": "C",
+      "evidence_status": "O",
+      "observed_signal": "A PMM in regulated B2B describes lack of sales-call access; integration issues also appear in reviews.",
+      "source_urls": [
+        "https://www.reddit.com/r/ProductMarketing/comments/1y499nt/should_pmm_have_access_to_customer_calls_sales/",
+        "https://www.g2.com/products/dovetail-research-pty-ltd-dovetail/reviews"
+      ],
+      "incumbent_and_counterevidence": "Organizational access and incentives may matter more than software. No circumvention of permissions.",
+      "proposed_experiment": "Interview data owners on approved request paths; measure e.g. time to authorized insight and coverage, not raw access volume."
+    },
+    {
+      "id": "AI-MKT-19",
+      "cluster": "Win/loss",
+      "problem": "Identify unanswered buyer questions in sales-call evidence",
+      "priority": "B",
+      "evidence_status": "O",
+      "observed_signal": "In a vendor/builder thread a practitioner notes sales may not ask the right questions and buyers may not speak candidly.",
+      "source_urls": [
+        "https://www.reddit.com/r/ProductMarketing/comments/1p56h09/b2b_tech_how_are_you_all_using_ai_today_working/",
+        "https://www.reddit.com/r/ProductMarketing/comments/1yh6cvx/winloss_analysis/"
+      ],
+      "incumbent_and_counterevidence": "Independent buyer interviews are a strong alternative; transcripts cannot establish unspoken motives.",
+      "proposed_experiment": "Flag absent questions by stage; compare with authorized buyer interviews; measure coverage and disagreement, not inferred hidden intent."
+    },
+    {
+      "id": "AI-MKT-20",
+      "cluster": "Research operations",
+      "problem": "Transfer qualitative evidence across tools without losing context",
+      "priority": "C",
+      "evidence_status": "O",
+      "observed_signal": "A review reports a manual export/coding workflow; other users describe successful centralized repositories and integrations.",
+      "source_urls": [
+        "https://www.g2.com/products/dovetail-research-pty-ltd-dovetail/reviews"
+      ],
+      "incumbent_and_counterevidence": "Use native export or MCP where approved; issue may be version-specific and solved.",
+      "proposed_experiment": "Test a synthetic tagged data export/import for source-link preservation, completeness and manual steps."
+    },
+    {
+      "id": "AI-MKT-21",
+      "cluster": "Enablement",
+      "problem": "Help sellers retrieve the right approved asset",
+      "priority": "B",
+      "evidence_status": "R",
+      "observed_signal": "Sales teams report content overload or unused enablement tooling; other teams use purchased solutions successfully.",
+      "source_urls": [
+        "https://www.reddit.com/r/B2BSaaS/comments/1potlgz/overwhelmed_with_sales_enablement_content/",
+        "https://www.reddit.com/r/techsales/comments/1pe2k5y/what_do_you_actually_use_sales_enablement_tools/",
+        "https://www.g2.com/products/klue/reviews"
+      ],
+      "incumbent_and_counterevidence": "Enablement platforms and enterprise search compete; content relevance/adoption could be organizational.",
+      "proposed_experiment": "Run timed seller search tasks; measure retrieval accuracy, time and repeat adoption rather than content volume."
+    },
+    {
+      "id": "AI-MKT-22",
+      "cluster": "Content production",
+      "problem": "Reduce brand-voice rewrite burden",
+      "priority": "C",
+      "evidence_status": "R",
+      "observed_signal": "Anonymous users report generic drafts and rephrasing; older low-rated Jasper reviews are selected evidence, not representative, and positives report voice success.",
+      "source_urls": [
+        "https://www.reddit.com/r/smallbusiness/comments/1ugxq6k/if_you_write_your_own_copy_with_ai_does_it/",
+        "https://www.g2.com/products/jasper-ai/reviews?order=lowest_rated&page=2&via=elite",
+        "https://www.g2.com/sellers/jasper?survey_responses_page=3",
+        "https://www.reddit.com/r/digital_marketing/comments/1vruddx/has_ai_actually_saved_you_time_in_marketing_or/"
+      ],
+      "incumbent_and_counterevidence": "Brand voice settings, strong briefs and human editing are crowded options.",
+      "proposed_experiment": "Blind compare baseline vs example-grounded output; measure approval rate, substantive edits and total time."
+    },
+    {
+      "id": "AI-MKT-23",
+      "cluster": "Performance marketing",
+      "problem": "Optimize creative for conversion rather than superficial metrics",
+      "priority": "B",
+      "evidence_status": "C",
+      "observed_signal": "A practitioner reports automated ads optimized around clicks but weak conversion; a builder relays testers preferring performance judgment to ad production.",
+      "source_urls": [
+        "https://www.reddit.com/r/GrowthHacking/comments/1ws0v1o/are_you_or_do_you_know_someone_who_is_running_end/",
+        "https://www.reddit.com/r/digital_marketing/comments/1rinwah/we_built_an_ai_ad_creation_tool_users_told_us/"
+      ],
+      "incumbent_and_counterevidence": "Ad platforms already optimize conversion where tracking supports it; builder report is indirect.",
+      "proposed_experiment": "Use a historical/synthetic experiment set; evaluate decision rules against conversion objective and holdout, never authorize live spend."
+    },
+    {
+      "id": "AI-MKT-24",
+      "cluster": "Marketing ops",
+      "problem": "Reduce unknown/other lead-source attribution",
+      "priority": "B",
+      "evidence_status": "O",
+      "observed_signal": "A B2B marketer describes incomplete source fields and an attempt to improve tagging. Reported rates are self-reported, not generalized.",
+      "source_urls": [
+        "https://www.reddit.com/r/b2bmarketing/comments/1xxn4g9/our_crm_says_most_of_our_leads_come_from_other/",
+        "https://www.reddit.com/r/PPC/comments/1wklcx7/how_do_you_compare_meta_and_google_ads_when_ga4/"
+      ],
+      "incumbent_and_counterevidence": "UTMs and hidden fields can improve known sources, but not fully resolve dark social.",
+      "proposed_experiment": "Validate known tagged leads, missing parameters and duplicates in synthetic events; measure classified and falsely assigned share."
+    },
+    {
+      "id": "AI-MKT-25",
+      "cluster": "Marketing ops",
+      "problem": "Connect marketing leads to downstream sales/ERP outcomes",
+      "priority": "C",
+      "evidence_status": "O",
+      "observed_signal": "One practitioner describes manual handoff between HubSpot and proprietary ERP.",
+      "source_urls": [
+        "https://www.reddit.com/r/marketing/comments/1vjvnva/new_to_marketing_analyticsattribution_trying_to/",
+        "https://www.g2.com/products/supermetrics/reviews"
+      ],
+      "incumbent_and_counterevidence": "Native connectors, warehouse joins and stable identifiers are alternatives; may be integration work rather than AI.",
+      "proposed_experiment": "Reconcile synthetic funnel records using join keys; measure match coverage, duplicates and manual reconciliation time."
+    },
+    {
+      "id": "AI-MKT-26",
+      "cluster": "Automation",
+      "problem": "Make marketing data/enrichment workflows resilient",
+      "priority": "B",
+      "evidence_status": "R",
+      "observed_signal": "Builders report workflow babysitting and structured-output difficulty; another reports successful lead and reporting automation.",
+      "source_urls": [
+        "https://www.reddit.com/r/automation/comments/1po4anh/automating_lead_workflows_sounded_easy_but_it/",
+        "https://www.reddit.com/r/n8n/comments/1wt203w/built_an_n8n_workflow_that_scores_new_form/",
+        "https://www.reddit.com/r/n8n/comments/1u879s4/i_mapped_every_repetitive_task_in_my_business_for/"
+      ],
+      "incumbent_and_counterevidence": "n8n validation, retries and schema checks are existing solutions.",
+      "proposed_experiment": "Inject connector and schema faults into sandbox; measure valid completion, retries, human interventions and duplicate writes."
+    },
+    {
+      "id": "AI-MKT-27",
+      "cluster": "AI adoption",
+      "problem": "Measure true cost per accepted marketing deliverable",
+      "priority": "B",
+      "evidence_status": "C",
+      "observed_signal": "Anonymous tool trial and reviews suggest spend and rework can outweigh savings; positive automation stories counter this. No independently verified ROI.",
+      "source_urls": [
+        "https://www.reddit.com/r/digital_marketing/comments/1rlgnar/i_spent_1847_to_test_6_ai_marketing_tools_and/",
+        "https://www.g2.com/products/jasper-ai/reviews?order=lowest_rated&page=2&via=elite",
+        "https://www.reddit.com/r/digital_marketing/comments/1vruddx/has_ai_actually_saved_you_time_in_marketing_or/",
+        "https://www.reddit.com/r/n8n/comments/1u879s4/i_mapped_every_repetitive_task_in_my_business_for/"
+      ],
+      "incumbent_and_counterevidence": "A simple time-and-cost worksheet or usage instrumentation may be sufficient.",
+      "proposed_experiment": "Track subscription allocation, human review time, acceptance and failure; compare cost per accepted output against manual baseline."
+    },
+    {
+      "id": "AI-MKT-28",
+      "cluster": "Founder GTM",
+      "problem": "Turn positioning and distribution choices into a learning loop",
+      "priority": "B",
+      "evidence_status": "R",
+      "observed_signal": "Founders describe post-build distribution and positioning difficulty and generic repeated AI channel recommendations.",
+      "source_urls": [
+        "https://www.reddit.com/r/SaaS/comments/1rbb167/launched_my_saas_and_realized_distribution_is_10x/",
+        "https://www.reddit.com/r/SaaS/comments/1urjqjw/i_built_the_product_but_now_im_stuck_on/",
+        "https://www.reddit.com/r/Entrepreneurs/comments/1tgtp5c/is_ai_actually_useful_for_marketing_decisions_or/"
+      ],
+      "incumbent_and_counterevidence": "Interviews, manual growth experiments and project memory are alternatives; pain is not proof of AI demand.",
+      "proposed_experiment": "Build experiment log tying customer hypothesis, message, channel, result and next decision; measure decision quality and repeated invalidated tests."
+    }
+  ]
+}
