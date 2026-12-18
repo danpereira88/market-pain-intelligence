@@ -1,0 +1,94 @@
+# Live public retrieval only. With no --mock flag and no configured model provider,
+# the runner uses the seed queries; it does not generate fictional records.
+# Run with --budget 0 --until retrieval; do not treat raw hits as verified evidence.
+name: ai-marketing-practitioners-pilot-free
+research_question: 'What recurring problems do professional B2B technology marketers
+  encounter when using AI, and which can be addressed and evaluated in a one-week
+  public engineering experiment?
+
+  '
+thesis: 'Discover problems from observed behavior without assuming any specific solution.
+
+  '
+context: Low-volume evidence discovery and extraction for AI in professional B2B marketing.
+  Record specific attempted workflows, failed or manual steps, workarounds, and outcomes.
+  Review each candidate against the original source before promoting it; do not infer
+  prevalence or demand. Stop after extraction for the paid pilot.
+audience:
+  description: 'Professional B2B technology product marketers, growth marketers, marketing
+    leaders, marketing operations and GTM practitioners using or evaluating AI.
+
+    '
+  include:
+  - product marketers and marketing leaders
+  - growth and marketing operations practitioners
+  - B2B technology marketers and practitioner-builders
+  exclude:
+  - vendors merely promoting their tools
+  - hobbyists without professional marketing experience
+exclusions:
+- promotional claims without independent evidence
+- hypothetical pain without observed behavior
+- confidential or proprietary employer information
+seed_topics:
+- AI marketing
+- AI marketing workflow
+- AI customer research
+- AI search visibility
+- AI advertising
+- AI sales workflow
+communities:
+  reddit:
+  - ProductMarketing
+  - marketing
+  - AskMarketing
+  - MarketingResearch
+  - digital_marketing
+  - content_marketing
+  - SaaS
+  - ClaudeAI
+  - n8n
+  - AI_Agents
+sources:
+  hackernews:
+    enabled: true
+    max_results_per_query: 3
+  web:
+    enabled: true
+search:
+  provider: none
+  max_results: 5
+models:
+  fast:
+    provider: mock
+    model: offline-unconfigured
+  extraction:
+    provider: mock
+    model: offline-unconfigured
+  synthesis:
+    provider: mock
+    model: offline-unconfigured
+embeddings:
+  provider: local
+  dimensions: 512
+budget:
+  total_usd: 0
+limits:
+  max_queries_initial: 8
+  max_documents: 24
+  max_comments_per_document: 12
+  max_research_rounds: 0
+  max_clusters_to_expand: 1
+  min_marginal_discovery_rate: 0.15
+  max_chars_per_document: 12000
+  max_followup_queries_per_cluster: 0
+  max_counter_queries_per_cluster: 0
+  max_competitive_queries_per_cluster: 0
+  llm_cluster_refinement: false
+scoring:
+  independent_frequency: 0.25
+  severity: 0.2
+  spending: 0.2
+  recurring: 0.15
+  workaround_effort: 0.1
+  competitive_gap: 0.1
