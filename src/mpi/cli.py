@@ -10,6 +10,7 @@ from typing import Optional
 
 import click
 
+from .claim_review import claim_review
 from .budget import pre_run_estimate
 from .config import ProjectConfig, load_config, load_dotenv
 from .db import Store
@@ -333,6 +334,9 @@ def demo(out):
     status = run_pipeline(ctx, out_dir=Path(out), progress=click.echo)
     _summary(ctx, status)
     click.echo(f"\nDemo database: {tmp}. Report: {Path(out) / 'report.md'}")
+
+
+main.add_command(claim_review)
 
 
 if __name__ == "__main__":  # pragma: no cover
