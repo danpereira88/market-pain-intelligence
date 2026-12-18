@@ -49,10 +49,10 @@ communities:
 sources:
   hackernews:
     enabled: true
-    max_results_per_query: 6
+    max_results_per_query: 3
   github:
     enabled: true
-    max_results_per_query: 5
+    max_results_per_query: 3
   web:
     enabled: true
 search:
