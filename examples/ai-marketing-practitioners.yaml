@@ -9,6 +9,8 @@ context: >
   Research supports a 26-week English-language public portfolio for senior marketing practitioners.
   Rank pain independently of editorial suitability; assess build feasibility separately.
   Treat maintainer proposals as technical gaps, not independent customer demand.
+  Treat published aggregated AI usage and payment indices as search-priority or market context,
+  never as independent practitioner complaints, task success, severity, willingness to pay, or competitive gap.
 audience:
   description: >
     Professional B2B technology product marketers, growth marketers, marketing leaders,
@@ -35,6 +37,11 @@ seed_topics:
   - marketing AI evaluation and benchmarking
   - AI marketing tools stopped using
   - AI growth marketing workflow
+  - AI customer research synthesis corrections and source verification
+  - AI competitor intelligence prices claims freshness manual verification
+  - AI marketing strategy positioning feedback review iterations
+  - AI marketing effectiveness measurement attribution reporting errors
+  - AI marketing ROI analysis assumptions spreadsheet validation
 communities:
   reddit: [ProductMarketing, marketing, AskMarketing, MarketingResearch, digital_marketing, content_marketing, SaaS, ClaudeAI, n8n, AI_Agents]
 sources:
