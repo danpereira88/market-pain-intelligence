@@ -38,7 +38,9 @@ def deduplicate(ctx: Context, semantic_same_author: float = 0.80, copied_thresho
     # reset previous dedup decisions so the stage is idempotent / re-runnable after review
     for e in recs:
         e.duplicate_of, e.dedup_reason = None, None
-    live = [e for e in recs if e.review_status != ReviewStatus.REJECTED]
+    # Prefer verified records so provisional copies cannot suppress genuine evidence.
+    live = sorted([e for e in recs if e.review_status != ReviewStatus.REJECTED],
+                  key=lambda e: not e.usable())
     stats = {"exact": 0, "same_contributor": 0, "copied_content": 0, "campaign_flags": 0, "cross_posted_docs": 0}
 
     # cross-posted / copied documents are already marked at retrieval (content hash)
@@ -48,13 +50,13 @@ def deduplicate(ctx: Context, semantic_same_author: float = 0.80, copied_thresho
     seen: dict[str, EvidenceRecord] = {}
     for e in live:
         # counter-evidence is judged per cluster, so the same quote may legitimately contradict two clusters
-        k = (normalize(e.quote), e.stance.value, e.cluster_id if e.purpose == "counter" else None)
+        k = (normalize(e.quote), e.stance.value, e.buyer_category, e.cluster_id if e.purpose == "counter" else None)
         if k in seen:
             e.duplicate_of, e.dedup_reason = seen[k].evidence_id, "exact quote duplicate"
             stats["exact"] += 1
         else:
             seen[k] = e
-    remaining = [e for e in live if e.duplicate_of is None]
+    remaining = [e for e in live if e.duplicate_of is None and e.buyer_category is None]
 
     # 2. semantic duplicates by the same person (repeated complaint) -> one signal
     if remaining:
@@ -79,6 +81,8 @@ def deduplicate(ctx: Context, semantic_same_author: float = 0.80, copied_thresho
     sh = [shingles(e.quote) for e in remaining]
     for i in range(len(remaining)):
         for j in range(i + 1, len(remaining)):
+            if remaining[i].buyer_category != remaining[j].buyer_category or remaining[i].stance != remaining[j].stance:
+                continue
             if person_key(remaining[i].contributor_key or "") == person_key(remaining[j].contributor_key or ""):
                 continue
             if jaccard(sh[i], sh[j]) >= copied_threshold:

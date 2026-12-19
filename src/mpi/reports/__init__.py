@@ -42,12 +42,12 @@ def collect_metrics(store, run_id: str) -> dict:
 
             pk = person_key(contributor_key(c.platform, c.author, c.doc_id))
             # strongest label per person
-            order = ["explicit_founder", "likely_founder", "unverified", "not_target"]
+            order = ["confirmed_target", "likely_target", "unverified", "not_target"]
             prev = seen_people.get(pk)
             if prev is None or order.index(c.label.value) < order.index(prev):
                 seen_people[pk] = c.label.value
     label_counts = Counter(seen_people.values())
-    qualified_people = {p for p, l in seen_people.items() if l in ("explicit_founder", "likely_founder")}
+    qualified_people = {p for p, l in seen_people.items() if l in ("confirmed_target", "likely_target")}
     usable = [e for e in ev if e.usable()]
     supports = [e for e in usable if e.stance == Stance.SUPPORTS]
     contra = [e for e in usable if e.stance == Stance.CONTRADICTS]
@@ -68,6 +68,7 @@ def collect_metrics(store, run_id: str) -> dict:
         "qualified_contributors": len(qualified_people),
         "evidence_records_total": len(ev),
         "evidence_usable": len(usable),
+        "verified_buyer_observations": sum(e.buyer_category is not None for e in usable),
         "evidence_duplicates": sum(1 for e in ev if e.duplicate_of),
         "evidence_rejected_in_review": sum(1 for e in ev if e.review_status == ReviewStatus.REJECTED),
         "evidence_pending_review": sum(1 for e in ev if e.review_status == ReviewStatus.PENDING),
@@ -118,6 +119,8 @@ def write_outputs(ctx, out_dir: Optional[Path] = None) -> Path:
     _csv(out / "opportunities.csv", [{"rank": o.rank, "cluster_id": o.cluster_id, "score": o.score,
                                       "confidence": o.confidence, "problem_statement": o.problem_statement,
                                       **{f"c_{x.name}": x.value for x in o.components}} for o in ops])
+    from .buyer import write_buyer_outputs
+    write_buyer_outputs(out, ev, cfg.research_mode, ctx.mode, store.stage_status(rid, "dedup") == "completed")
     _csv(out / "review_queue.csv", [_flat_evidence(e) for e in ev if e.review_status == ReviewStatus.PENDING])
     _csv(out / "usage.csv", usage)
 
@@ -134,6 +137,7 @@ def _flat_evidence(e: EvidenceRecord) -> dict:
         "evidence_id": e.evidence_id, "platform": e.platform, "url": e.url, "published_at": e.published_at,
         "retrieved_at": e.retrieved_at, "author": e.author, "segment": e.customer_segment,
         "audience_label": e.audience_label.value, "audience_evidence": e.audience_evidence, "stance": e.stance.value,
+        "buyer_category": e.buyer_category, "buyer_stage": e.buyer_stage, "buyer_role": e.buyer_role, "buyer_theme": e.buyer_theme,
         "job_to_be_done": e.job_to_be_done, "problem": e.problem, "trigger": e.trigger_circumstances,
         "workaround": e.current_workaround, "attempted_solutions": "; ".join(e.attempted_solutions),
         "why_failed": e.why_solutions_failed, "consequences": e.consequences,
@@ -183,12 +187,12 @@ def render_cards(ops, cl_by_id, ev_by_id) -> str:
         parts.append(f"- **Commercial potential** _(analyst judgment)_: {o.commercial_potential or 'n/a'}\n")
         parts.append("**Strongest supporting evidence**\n")
         for i in o.strongest_support_ids:
-            if i in ev_by_id:
+            if i in ev_by_id and ev_by_id[i].usable():
                 parts.append(_ev_line(ev_by_id[i]) + "\n")
         parts.append("**Strongest contradictory evidence**\n")
         if o.strongest_contradiction_ids:
             for i in o.strongest_contradiction_ids:
-                if i in ev_by_id:
+                if i in ev_by_id and ev_by_id[i].usable():
                     e = ev_by_id[i]
                     parts.append(f"- {_md_escape(e.problem)}\n" + _ev_line(e) + "\n")
         else:
@@ -271,8 +275,8 @@ def render_report(ctx, run, m, clusters, ops, ev_by_id, usage, total_cost, uncer
     L.append(f"- Audience qualification: {m['qualification'].get('qualified', 0)} documents with qualified contributors, "
              f"{m['qualification'].get('not_qualified', 0)} without")
     lab = m["contributor_labels"]
-    L.append(f"- Contributors: {lab.get('explicit_founder', 0)} explicit founders, {lab.get('likely_founder', 0)} likely "
-             f"founders, {lab.get('unverified', 0)} unverified, {lab.get('not_target', 0)} not target. "
+    L.append(f"- Contributors: {lab.get('confirmed_target', 0)} confirmed target contributors, {lab.get('likely_target', 0)} likely "
+             f"target contributors, {lab.get('unverified', 0)} unverified, {lab.get('not_target', 0)} not target. "
              f"**Qualified contributors: {m['qualified_contributors']}**")
     L.append(f"- Evidence records: {m['evidence_records_total']} extracted · {m['evidence_duplicates']} duplicates · "
              f"{m['auto_rejected_fabricated_quotes']} auto-rejected because the quote was not in the source · "
@@ -280,9 +284,16 @@ def render_report(ctx, run, m, clusters, ops, ev_by_id, usage, total_cost, uncer
     L.append(f"- **Independent pain signals: {m['independent_pain_signals']}** from "
              f"{m['independent_supporting_contributors']} independent contributors "
              f"({m['supporting_records']} supporting records, {m['contradicting_records']} contradicting)\n")
+    if cfg.local_only:
+        L.append("Local-only first-party research: public discovery, follow-up, and competitive searches were disabled. "
+                 "Do not publish this report or quotes without permission.")
+    if cfg.research_mode == "buyer":
+        L.append(f"- Verified buyer observations: {m['verified_buyer_observations']}. See message_bank.csv and "
+                 "buyer_journey.json and message_candidates.json for source-linked language and stage/role/theme tags (analyst classifications, "
+                 "not a reconstructed individual purchase sequence or market prevalence estimate).")
     if m["evidence_pending_review"]:
         L.append(f"> {m['evidence_pending_review']} records are awaiting human review (`mpi review list`). They are "
-                 "included in counts until rejected.\n")
+                 "excluded from verified counts, ranking and the message bank until resolved.\n")
 
     L.append("## 5. Major problem clusters\n")
     if not clusters:
@@ -388,10 +399,10 @@ def render_report(ctx, run, m, clusters, ops, ev_by_id, usage, total_cost, uncer
 
     L.append("## 13. Research limitations\n")
     lims = [
-        "Public online discussions over-represent vocal, technical and English-speaking founders; silent majorities "
+        "Public online discussions over-represent vocal, technical and English-speaking contributors; silent majorities "
         "and people who never post are invisible.",
         "Engagement metrics (votes, stars) were not treated as demand evidence.",
-        "Audience classification relies on self-description; 'likely founder' labels are inferences.",
+        "Audience classification relies on self-description; 'likely target' labels are inferences.",
         "Inferred severity, recurrence and willingness to pay are model judgments and are labelled as such.",
     ]
     if m["retrieval_status"].get("snippet_only") or m["retrieval_status"].get("restricted"):

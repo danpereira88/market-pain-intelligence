@@ -68,7 +68,7 @@ def build_context(cfg: ProjectConfig, store: Store, run_id: str, mode: str, appr
         factories = {"hackernews": lambda: HackerNewsSource(http), "github": lambda: GitHubSource(http),
                      "reddit": lambda: RedditSource(http), "producthunt": lambda: ProductHuntSource(http)}
         for name, make in factories.items():
-            if not cfg.source_enabled(name):
+            if cfg.local_only or not cfg.source_enabled(name):
                 continue
             try:
                 sources[name] = make()
@@ -78,20 +78,20 @@ def build_context(cfg: ProjectConfig, store: Store, run_id: str, mode: str, appr
             unavailable.setdefault("reddit", "Reddit content is only accessed through the official API (not configured)")
         if "producthunt" not in sources:
             unavailable.setdefault("producthunt", "Product Hunt content is only accessed through the official API (not configured)")
-        if cfg.source_enabled("web"):
+        if not cfg.local_only and cfg.source_enabled("web"):
             web = WebPageSource(http)
         try:
-            if cfg.search.provider == "tavily":
+            if not cfg.local_only and cfg.search.provider == "tavily":
                 from ..search import TavilySearch
 
                 search = TavilySearch(http, budget)
-            elif cfg.search.provider == "brave":
+            elif not cfg.local_only and cfg.search.provider == "brave":
                 from ..search import BraveSearch
 
                 search = BraveSearch(http, budget)
         except HttpError as e:
             unavailable["web_search"] = str(e)
-        if cfg.embeddings.provider == "openai":
+        if not cfg.local_only and cfg.embeddings.provider == "openai":
             embedder = OpenAIEmbedder(store, budget, cfg.embeddings.model, cfg.embeddings.dimensions)
         else:
             embedder = LocalHashEmbedder(cfg.embeddings.dimensions)
@@ -155,6 +155,8 @@ def run_pipeline(ctx: Context, from_stage: Optional[str] = None, until: Optional
 
 def _run_stage(ctx: Context, stage: str, out_dir: Optional[Path]) -> dict:
     lim = ctx.cfg.limits
+    if ctx.cfg.local_only and stage in {"discovery", "retrieval", "adaptive", "counter_evidence", "competitive"}:
+        return {"skipped": "local-only first-party research; no public queries"}
     if stage == "discovery":
         added = collect.generate_discovery_queries(ctx)
         new = collect.execute_queries(ctx, "discovery", 0, max_new_docs=lim.max_documents)

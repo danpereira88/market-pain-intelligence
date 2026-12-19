@@ -218,8 +218,8 @@ def _counter_record(ctx, d, c, j, cls) -> EvidenceRecord | None:
     reasons = []
     if qs == QuoteStatus.APPROXIMATE:
         reasons.append("quote only approximately matches source")
-    if label == AudienceLabel.UNVERIFIED:
-        reasons.append("contributor audience unverified")
+    if label != AudienceLabel.CONFIRMED_TARGET or (cl and cl.uncertain):
+        reasons.append("contributor audience unverified or uncertain")
     if d.injection_flags:
         reasons.append("source contains possible prompt injection")
     if cl and cl.promotional:
@@ -245,7 +245,7 @@ def competitive_analysis(ctx: Context) -> dict:
     clusters = ctx.store.clusters(ctx.run_id)[: lim.max_clusters_to_expand]
     stats = {"clusters": 0, "queries": 0}
     for c in clusters:
-        recs = [e for e in (ctx.store.get_evidence(i) for i in c.evidence_ids + c.contradicting_evidence_ids) if e]
+        recs = [e for e in (ctx.store.get_evidence(i) for i in c.evidence_ids + c.contradicting_evidence_ids) if e and e.usable()]
         products = sorted({p for e in recs for p in e.observed.products_mentioned})
         queries = [f"{c.label} tool", f"{c.label} open source", f"{c.label} alternative"]
         queries += [f"{p} pricing" for p in products[:3]] + [f"{p} review complaints" for p in products[:2]]
@@ -267,7 +267,7 @@ def competitive_analysis(ctx: Context) -> dict:
             elif d.snippet:
                 sources.append({"url": d.url, "platform": d.platform, "title": d.title, "text": d.snippet,
                                 "retrieval": "search snippet only"})
-        recs = [e for e in (ctx.store.get_evidence(i) for i in c.evidence_ids + c.contradicting_evidence_ids) if e]
+        recs = [e for e in (ctx.store.get_evidence(i) for i in c.evidence_ids + c.contradicting_evidence_ids) if e and e.usable()]
         ev = [{"id": e.evidence_id, "products": e.observed.products_mentioned, "problem": e.problem,
                "why_failed": e.why_solutions_failed, "attempted": e.attempted_solutions, "quote": e.quote[:240]}
               for e in recs if e.observed.products_mentioned or e.attempted_solutions][:40]
@@ -281,13 +281,13 @@ def competitive_analysis(ctx: Context) -> dict:
         except LLMError as e:
             ctx.note(f"competitive analysis failed for '{c.label}': {e}")
             continue
-        src_text = {s["url"]: s["text"] for s in sources}
+        src_text = {s["url"]: s["text"] for s in sources if s["retrieval"] == "full"}
         valid_ids = {e.evidence_id for e in recs}
         prods = []
         for p in res.products:
             pricing = p.pricing
             if pricing and not (p.pricing_quote and p.pricing_source_url in src_text and
-                                verify_quote(p.pricing_quote, src_text[p.pricing_source_url]) != QuoteStatus.NOT_FOUND):
+                                verify_quote(p.pricing_quote, src_text[p.pricing_source_url]) == QuoteStatus.EXACT):
                 pricing = None  # unverifiable pricing is dropped rather than reported
             prods.append(ProductMention(name=p.name, kind=p.kind, pricing=pricing,
                                         pricing_source_url=p.pricing_source_url if pricing else None,

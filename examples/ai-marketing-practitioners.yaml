@@ -1,4 +1,5 @@
 name: ai-marketing-practitioners
+research_mode: buyer
 research_question: >
   What recurring problems do professional B2B technology marketers encounter when using AI,
   and which can be addressed and evaluated in a one-week public engineering experiment?

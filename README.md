@@ -1,12 +1,12 @@
 # Market Pain Intelligence
 
-An evidence-first customer discovery engine. It searches public discussions, retrieves the original
+An evidence-first customer discovery and buyer intelligence engine. It searches public discussions, retrieves the original
 threads, works out which contributors belong to the target audience, extracts structured pain signals
 with verified verbatim quotes, deduplicates them, finds the problem clusters that emerge from them,
 digs deeper where the evidence is promising, actively tries to disprove each opportunity, maps
 existing solutions, and ranks opportunities in a report where every claim traces back to its source.
 
-It is **market-agnostic**: the audience, research question, communities and scoring weights all live
+It is **market-agnostic**: the audience, research question, communities, research mode and scoring weights all live
 in a YAML project file (see [`examples/ai-marketing-founders.yaml`](examples/ai-marketing-founders.yaml)).
 
 > Research quality comes before volume. The engine never fabricates quotes, statistics, URLs or
@@ -42,6 +42,12 @@ The design, the external APIs and the cost model are in [docs/ARCHITECTURE.md](d
 | `mpi export -c project.yaml` | Regenerates the report and exports from the database. No API calls. |
 | `mpi init my-project` | Copies the example project file to `projects/my-project.yaml`. |
 
+## Buyer intelligence
+Use `examples/b2b-buyer-intelligence.yaml` for broader product marketing discovery, including problems
+that do not mention AI. The practitioner profile also enables buyer mode. Buyer observations complement
+rather than inflate pain scores. See [docs/BUYER_INTELLIGENCE.md](docs/BUYER_INTELLIGENCE.md) for running,
+reviewing and importing authorised first-party research.
+
 ## Outputs (per run)
 
 `data/<project>/runs/<run-id>/` contains:
@@ -53,9 +59,9 @@ The design, the external APIs and the cost model are in [docs/ARCHITECTURE.md](d
 
 ## Research-quality safeguards (all covered by tests)
 
-- **Verified quotations.** Every quote is checked against the stored source post. Fabricated quotes are rejected automatically, and approximate matches go to human review.
+- **Verified quotations.** Every quote is checked against the stored source post. Fabricated quotes are rejected automatically, and approximate matches and provisional records do not enter verified scores or message exports.
 - **Stated versus inferred.** Spending, frequency and time claims are kept as "stated" only when they appear in the post. Severity, recurrence and willingness to pay inferred by the model are stored and labelled separately.
-- **Audience qualification with evidence.** A contributor is only labelled an explicit founder if their own words say so. Otherwise the label is downgraded and the record is flagged. Contributors outside the target audience never produce evidence.
+- **Audience qualification with evidence.** A contributor is only labelled a confirmed target if their own words establish membership in the configured audience. Otherwise the label is downgraded and the record is flagged. Contributors outside the target audience never produce evidence.
 - **Independent contributors.** Repeated complaints by the same person collapse into one signal, and the same distinctive handle on two platforms counts as one person. Cross-posts, copied text across accounts and promotional campaigns are detected.
 - **Prompt injection.** Retrieved text is fenced in random-nonce tags, scanned for injection cues and flagged. Schema validation plus quote verification stop injected content from becoming evidence.
 - **Counter-evidence.** Each major cluster gets disconfirming searches, and the contradictions appear prominently in the report and on its card.

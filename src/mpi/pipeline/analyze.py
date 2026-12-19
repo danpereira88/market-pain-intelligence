@@ -22,7 +22,7 @@ from ..prompts import ExtractionResult, QualificationResult, extraction_prompt, 
 from ..safety import verify_quote
 from .context import Context
 
-QUALIFIED = {AudienceLabel.EXPLICIT_FOUNDER, AudienceLabel.LIKELY_FOUNDER}
+QUALIFIED = {AudienceLabel.CONFIRMED_TARGET, AudienceLabel.LIKELY_TARGET}
 
 
 def thesis_text(ctx: Context) -> str:
@@ -46,7 +46,7 @@ def prefilter(ctx: Context, docs: list[Document]) -> list[Document]:
         for d, s in zip(todo, sims):
             d.relevance = float(s)
             ctx.store.upsert_document(d, ctx.run_id)
-            ok = d.purpose != "discovery" or s >= ctx.cfg.limits.min_relevance
+            ok = ctx.cfg.local_only or d.purpose != "discovery" or s >= ctx.cfg.limits.min_relevance
             ctx.store.mark_processed(ctx.run_id, d.doc_id, "prefilter", "pass" if ok else "irrelevant", f"{s:.3f}")
     return [d for d in docs if ctx.store.processed(ctx.run_id, d.doc_id, "prefilter") == "pass"]
 
@@ -77,10 +77,10 @@ def qualify(ctx: Context, purposes: set[str]) -> dict:
             label = AudienceLabel(c.label)
             q_status = verify_quote(c.evidence_quote, p.text) if c.evidence_quote else None
             uncertain = False
-            if label == AudienceLabel.EXPLICIT_FOUNDER and q_status != QuoteStatus.EXACT:
+            if label == AudienceLabel.CONFIRMED_TARGET and q_status != QuoteStatus.EXACT:
                 # an "explicit" label must be backed by the author's own words; otherwise downgrade
-                label, uncertain = AudienceLabel.LIKELY_FOUNDER, True
-            if label == AudienceLabel.LIKELY_FOUNDER and not c.evidence_quote:
+                label, uncertain = AudienceLabel.LIKELY_TARGET, True
+            if label == AudienceLabel.LIKELY_TARGET:
                 uncertain = True
             if label == AudienceLabel.UNVERIFIED:
                 uncertain = True
@@ -132,7 +132,20 @@ def extract(ctx: Context, purposes: set[str]) -> dict:
             ctx.store.save_evidence(rec)
             stats["records"] += 1
             stats["flagged_for_review"] += rec.review_status == ReviewStatus.PENDING
-        ctx.store.mark_processed(ctx.run_id, d.doc_id, "extraction", "done", f"{len(res.signals)} signals")
+        buyer_count = 0
+        if ctx.cfg.research_mode == "buyer":
+            for signal in res.buyer_signals[:12]:
+                rec = build_buyer_record(ctx, d, signal, cls)
+                if rec is None:
+                    stats["rejected_fabricated"] += 1
+                    continue
+                ctx.store.save_evidence(rec)
+                buyer_count += 1
+                stats["records"] += 1
+                stats["flagged_for_review"] += rec.review_status == ReviewStatus.PENDING
+        stats["buyer_records"] = stats.get("buyer_records", 0) + buyer_count
+        ctx.store.mark_processed(ctx.run_id, d.doc_id, "extraction", "done",
+                                 f"{len(res.signals)} pain signals; {buyer_count} buyer observations")
     return stats
 
 
@@ -167,8 +180,10 @@ def build_record(ctx: Context, d: Document, s, cls: dict, idx: int):
                                 ("frequency", s.stated_frequency, stated_freq), ("wtp", s.stated_willingness_to_pay, stated_wtp)):
         if before and not after:
             reasons.append(f"stated_{name} not supported by source text; moved to interpretation")
-    severity_ind = [x for x in s.severity_indicators if verify_quote(x, post.text) != QuoteStatus.NOT_FOUND
-                    or len(x) < 8 and x.lower() in post.text.lower()]
+    severity_ind = [x for x in s.severity_indicators if _supported(x, post.text)]
+    stated_consequences = [x for x in s.stated_consequences if _supported(x, post.text)]
+    if len(stated_consequences) != len(s.stated_consequences):
+        reasons.append("stated consequences not supported by exact source span")
     author = post.author
     rec = EvidenceRecord(
         evidence_id=stable_id("ev", ctx.run_id, d.doc_id, s.post_id, s.quote[:200]),
@@ -181,8 +196,8 @@ def build_record(ctx: Context, d: Document, s, cls: dict, idx: int):
         consequences=s.consequences, severity_indicators=severity_ind,
         observed=ObservedFacts(stated_frequency=stated_freq, stated_time_invested=stated_time,
                                stated_spending=stated_spending, stated_willingness_to_pay=stated_wtp,
-                               stated_consequences=[x for x in s.stated_consequences if x],
-                               products_mentioned=s.products_mentioned),
+                               stated_consequences=stated_consequences,
+                               products_mentioned=[x for x in s.products_mentioned if _supported(x, post.text)]),
         interpretation=Interpretation(
             inferred_severity=s.inferred_severity if s.inferred_severity in (1, 2, 3, 4, 5) else None,
             severity_rationale=s.severity_rationale, inferred_recurring=s.inferred_recurring,
@@ -197,21 +212,41 @@ def build_record(ctx: Context, d: Document, s, cls: dict, idx: int):
     return rec
 
 
-def _supported(value, text: str):
-    """Keep an explicit 'stated' value only if its numbers/key words occur in the source post."""
-    if not value:
+def build_buyer_record(ctx: Context, d: Document, s, cls: dict) -> EvidenceRecord | None:
+    """One direct source span per observation; classifications are analytic tags."""
+    post = next((p for p in d.posts if p.post_id == s.post_id), None)
+    c = cls.get(s.post_id)
+    if post is None or c is None or c.label not in QUALIFIED:
         return None
-    import re
+    if len(s.quote.strip()) < 8 or s.quote not in post.text:
+        ctx.store.log_review(stable_id("ev", d.doc_id, s.post_id, s.category, s.quote),
+                             "auto_rejected", "buyer quote is not a contiguous literal source span")
+        return None
+    reasons = []
+    if c.uncertain or c.label != AudienceLabel.CONFIRMED_TARGET:
+        reasons.append("uncertain audience membership")
+    if c.promotional:
+        reasons.append("promotional source")
+    if d.injection_flags:
+        reasons.append("source contains possible prompt injection")
+    return EvidenceRecord(
+        evidence_id=stable_id("ev", ctx.run_id, d.doc_id, s.post_id, "buyer", s.category, s.quote),
+        project=ctx.cfg.name, run_id=ctx.run_id, doc_id=d.doc_id, post_id=s.post_id, platform=d.platform,
+        url=post.url or d.url, published_at=post.published_at or d.published_at, retrieved_at=d.retrieved_at,
+        author=post.author, customer_segment=c.segment, audience_label=c.label, audience_evidence=c.evidence_quote,
+        stance=Stance.NEUTRAL, problem=s.quote, quote=s.quote, quote_status=QuoteStatus.EXACT,
+        buyer_category=s.category, buyer_stage=s.stage, buyer_role=s.role,
+        buyer_theme=s.theme.strip()[:120] if s.theme and s.theme.strip() else None,
+        purpose=d.purpose, round=d.round, contributor_key=contributor_key(d.platform, post.author, d.doc_id),
+        review_status=ReviewStatus.PENDING if reasons else ReviewStatus.NOT_NEEDED, review_reasons=reasons,
+    )
 
-    nums = re.findall(r"\d[\d,.]*", value)
-    low = text.lower()
-    if nums:
-        return value if all(n.rstrip(".,") in text for n in nums) else None
-    words = [w for w in re.findall(r"[a-z]{4,}", value.lower())]
-    if not words:
-        return value
-    hit = sum(w in low for w in words) / len(words)
-    return value if hit >= 0.5 else None
+
+def _supported(value, text: str):
+    """Literal span, not merely matching numbers or a subset of keywords."""
+    if not value or not value.strip():
+        return None
+    return value if value.casefold() in text.casefold() else None
 
 
 def contributor_key(platform: str, author, doc_id: str) -> str:
