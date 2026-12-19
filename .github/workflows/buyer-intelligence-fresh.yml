@@ -1,0 +1,53 @@
+name: One-time buyer intelligence pilot
+on:
+  push:
+    branches:
+      - research/buyer-intelligence-fresh-2026-12-19
+    paths:
+      - .github/workflows/buyer-intelligence-fresh.yml
+permissions:
+  contents: read
+concurrency:
+  group: buyer-intelligence-fresh-2026-12-19
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research engine
+        run: python -m pip install -e ".[anthropic]"
+      - name: Run bounded live research
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT }}
+          PRODUCTHUNT_TOKEN: ${{ secrets.PRODUCTHUNT_TOKEN }}
+          MPI_DATA_DIR: ${{ runner.temp }}/mpi-data
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANTHROPIC_API_KEY:-}" ]]; then
+            echo "ANTHROPIC_API_KEY is not configured in this repository. No paid calls made."
+            exit 1
+          fi
+          mkdir -p "${RUNNER_TEMP}/buyer-report"
+          python -m mpi.cli run -c examples/b2b-buyer-intelligence.yaml --approve-spend --budget 8 --out "${RUNNER_TEMP}/buyer-report"
+          python -m mpi.cli export -c examples/b2b-buyer-intelligence.yaml --out "${RUNNER_TEMP}/buyer-report"
+      - name: Upload public-source research exports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buyer-intelligence-2026-12-19
+          path: ${{ runner.temp }}/buyer-report/
+          if-no-files-found: warn
+          retention-days: 7
