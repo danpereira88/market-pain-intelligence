@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -130,6 +130,8 @@ class ProjectConfig(BaseModel):
     thesis: str
     research_question: str
     context: str = ""
+    research_mode: Literal["pain", "buyer"] = "pain"
+    local_only: bool = False  # set by import-local; never issue public discovery queries
     audience: Audience
     exclusions: list[str] = Field(default_factory=list)
     seed_topics: list[str] = Field(

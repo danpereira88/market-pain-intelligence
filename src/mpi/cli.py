@@ -82,6 +82,8 @@ def run(config_path, approve_spend, dry_run, fixtures, budget, max_documents, un
     from .pipeline.runner import build_context, new_run_id, run_pipeline
 
     cfg = load_config(config_path)
+    if cfg.local_only:
+        raise click.ClickException("Use mpi import-local and then resume for local-only projects.")
     if budget is not None:
         cfg.budget.total_usd = budget
     if max_documents is not None:
@@ -101,6 +103,8 @@ def run(config_path, approve_spend, dry_run, fixtures, budget, max_documents, un
         click.echo(f"\nNote: the upper-bound estimate exceeds the budget; the run will stop gracefully at "
                    f"${cfg.budget.total_usd:.2f} and report what it found.")
     store = _open(cfg)
+    if any(ProjectConfig.model_validate_json(r["config_json"]).local_only for r in store.list_runs()):
+        raise click.ClickException("This project contains local-only research; choose a different public project name.")
     rid = new_run_id()
     store.create_run(rid, cfg.name, mode, cfg.model_dump_json())
     ctx = build_context(cfg, store, rid, mode, approve_spend=approve_spend or mode == "mock", fixtures=fixtures)
@@ -109,15 +113,46 @@ def run(config_path, approve_spend, dry_run, fixtures, budget, max_documents, un
     _summary(ctx, status)
 
 
+@main.command("import-local")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--input", "input_path", required=True, type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option("--authorised-redacted", is_flag=True, help="Confirm you have permission and removed personal/confidential details.")
+def import_local(config_path, input_path, authorised_redacted):
+    """Import private first-party passages locally; does not send anything to providers."""
+    from .ingest import load_passages, import_passages
+    from .pipeline.runner import new_run_id
+    if not authorised_redacted:
+        raise click.ClickException("Confirm the source is authorised and redacted first.")
+    cfg = load_config(config_path)
+    if not cfg.local_only or cfg.research_mode != "buyer":
+        raise click.ClickException("Use a separate, uniquely named config with local_only: true and research_mode: buyer.")
+    try:
+        rows = load_passages(input_path, cfg.limits.max_documents, cfg.limits.max_chars_per_document)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    store = _open(cfg)
+    # Never mix local and public data in one project database.
+    for run in store.list_runs():
+        if not ProjectConfig.model_validate_json(run["config_json"]).local_only:
+            raise click.ClickException("This project already has public research. Use a separate project name.")
+    rid = new_run_id()
+    store.create_run(rid, cfg.name, "live", cfg.model_dump_json())
+    import_passages(store, cfg, rid, rows)
+    click.echo(f"Imported {len(rows)} passages locally; run id: {rid}. No API calls.")
+    click.echo("To process, use mpi resume with --approve-spend --allow-private-processing after checking provider terms.")
+    click.echo("Local-only research never uses public web search.")
+
+
 @main.command()
 @click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
 @click.option("--run-id", help="Defaults to the latest run.")
 @click.option("--approve-spend", is_flag=True)
 @click.option("--budget", type=float, help="Raise the budget for the resumed run.")
 @click.option("--from-stage", help="Re-run from this stage (cached responses are reused).")
+@click.option("--allow-private-processing", is_flag=True, help="Authorise sending redacted private text to configured model providers.")
 @click.option("--mock", "fixtures", type=click.Path(exists=True))
 @click.option("--out", type=click.Path())
-def resume(config_path, run_id, approve_spend, budget, from_stage, fixtures, out):
+def resume(config_path, run_id, approve_spend, budget, from_stage, allow_private_processing, fixtures, out):
     """Resume an interrupted or budget-stopped run without repeating completed work."""
     from .pipeline.runner import build_context, run_pipeline
 
@@ -127,6 +162,8 @@ def resume(config_path, run_id, approve_spend, budget, from_stage, fixtures, out
     if row is None:
         raise click.ClickException("no run found")
     saved = ProjectConfig.model_validate_json(row["config_json"])
+    if saved.local_only and not (allow_private_processing and approve_spend):
+        raise click.ClickException("Local source processing needs --approve-spend and --allow-private-processing.")
     if budget is not None:
         saved.budget.total_usd = budget
         store._exec("UPDATE runs SET config_json=? WHERE run_id=?", (saved.model_dump_json(), row["run_id"]))
@@ -218,6 +255,9 @@ def _decide(config_path, ids, action, note):
         e = store.get_evidence(i)
         if not e:
             click.echo(f"not found: {i}")
+            continue
+        if action == "approve" and e.quote_status.value != "exact":
+            click.echo(f"cannot approve {i}: quote is not exact; re-extract from the original source")
             continue
         e.review_status = ReviewStatus.APPROVED if action == "approve" else ReviewStatus.REJECTED
         e.reviewer_note = note or e.reviewer_note

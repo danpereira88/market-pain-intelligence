@@ -31,7 +31,7 @@ def test_agglomerative_groups_similar_vectors():
 
 
 def test_missing_evidence_lowers_confidence_not_score(tmp_data, demo_cfg):
-    from mpi.models import Cluster, EvidenceRecord, QuoteStatus
+    from mpi.models import AudienceLabel, Cluster, EvidenceRecord, QuoteStatus
     from mpi.pipeline.assess import score_cluster
     from tests.conftest import make_ctx
 
@@ -40,7 +40,8 @@ def test_missing_evidence_lowers_confidence_not_score(tmp_data, demo_cfg):
     def rec(i, spending=None):
         e = EvidenceRecord(evidence_id=f"e{i}", project="p", run_id=ctx.run_id, doc_id=f"d{i}", post_id="x",
                            platform="reddit", url="u", problem="p", quote="quote text here", author=f"user{i}x",
-                           contributor_key=f"reddit:user{i}x", quote_status=QuoteStatus.EXACT)
+                           contributor_key=f"reddit:user{i}x", quote_status=QuoteStatus.EXACT,
+                           audience_label=AudienceLabel.CONFIRMED_TARGET)
         e.observed.stated_spending = spending
         ctx.store.save_evidence(e)
         return e

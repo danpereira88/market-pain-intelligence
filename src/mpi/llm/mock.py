@@ -21,6 +21,17 @@ LIKELY = re.compile(r"\b(my|our) (saas|startup|app|product|mrr|launch|landing pa
                     r"|\bpre-?seed\b|\bbootstrapp", re.I)
 NOT_TARGET = re.compile(r"\b(our marketing (team|department)|as (a|the) (cmo|vp of marketing|marketing manager)"
                         r"|fortune 500|enterprise (team|clients)|our agency|i run an agency|we are an agency)\b", re.I)
+PRACTITIONER = re.compile(r"\b(i'?m|i am|as) (a |an |the )?(senior |staff |lead )?"
+                          r"(product marketer|growth marketer|marketing leader|marketing manager|cmo|vp of marketing|director of marketing|head of marketing)\b", re.I)
+PRACTITIONER_LIKELY = re.compile(r"\b(our marketing team|my marketing team|our sales enablement|my product marketing work)\b", re.I)
+BUYER_PATTERNS = [
+    ("trigger", "recognition", r"\b(after|when|once)\b.{0,80}\b(needed|decided|looked|started)\b"),
+    ("desired_outcome", "recognition", r"\b(wanted|needed|looking for)\b"),
+    ("decision", "decision", r"\b(switched|bought|chose|renewed|cancelled|subscribed)\b"),
+    ("selection_criteria", "evaluation", r"\b(requirement|criteria|had to have|chose .{0,30} because)\b"),
+    ("realised_value", "experience", r"\b(saved|reduced|improved|increased|works great|works fine|paid off)\b"),
+    ("anxiety", "evaluation", r"\b(worried|hesitated|afraid|almost didn't)\b"),
+]
 PROMO = re.compile(r"\b(check out|try (my|our)|i built .{0,40} to (fix|solve) this|link in (bio|profile)|"
                    r"use code|affiliate|sign up (at|here)|(\w+)\.(io|ai|com) (is|does) exactly)\b", re.I)
 PAIN = re.compile(r"(struggl|can'?t|cannot|doesn'?t|didn'?t|won'?t|gave up|giving up|wasted|frustrat|problem|hard to|"
@@ -75,30 +86,37 @@ class MockProvider(LLMProvider):
     def _qualification(self, ctx):
         doc = ctx["doc"]
         out = []
+        # The mock is a deliberately bounded fixture heuristic, not general classification.
+        audience = " ".join(ctx["cfg"].audience.include).lower()
+        practitioners = any(x in audience for x in ("marketers", "marketing leaders", "marketing practitioners"))
         for p in doc.posts:
             if len(p.text) < 40:
                 continue
             sent = sentences(p.text) or [p.text]
-            ex = next((s for s in sent if EXPLICIT.search(s)), None)
-            lk = next((s for s in sent if LIKELY.search(s)), None)
-            nt = next((s for s in sent if NOT_TARGET.search(s)), None)
+            ex = next((s for s in sent if (PRACTITIONER if practitioners else EXPLICIT).search(s)), None)
+            lk = next((s for s in sent if (PRACTITIONER_LIKELY if practitioners else LIKELY).search(s)), None)
+            nt = None if practitioners else next((s for s in sent if NOT_TARGET.search(s)), None)
             if nt:
                 label, quote = "not_target", nt
             elif ex:
-                label, quote = "explicit_founder", ex
+                label, quote = "confirmed_target", ex
             elif lk:
-                label, quote = "likely_founder", lk
+                label, quote = "likely_target", lk
             else:
                 label, quote = "unverified", None
             promo = bool(PROMO.search(p.text))
             seg = None
             m = re.search(r"\b(solo|technical|non-technical|first[- ]time|bootstrapped)\b[^.]{0,30}founder", p.text, re.I)
-            if m:
+            if m and not practitioners:
                 seg = m.group(0)
+            elif practitioners and ex:
+                seg = "marketing practitioner"
             out.append({"post_id": p.post_id, "label": label, "segment": seg, "evidence_quote": quote,
                         "rationale": "pattern match (mock)", "promotional": promo,
                         "promotional_reason": "self-promotion phrasing" if promo else None})
         relevant = any(PAIN.search(p.text) or CONTRA.search(p.text) for p in doc.posts)
+        if ctx["cfg"].research_mode == "buyer":
+            relevant = relevant or any(re.search(rx, p.text, re.I) for p in doc.posts for _, _, rx in BUYER_PATTERNS)
         from ..safety import detect_injection
 
         return {"thread_relevant": relevant, "relevance_rationale": "mock", "contributors": out,
@@ -107,16 +125,23 @@ class MockProvider(LLMProvider):
     def _extraction(self, ctx):
         doc, ids = ctx["doc"], ctx["post_ids"]
         sigs = []
+        buyers = []
         for p in doc.posts:
             if p.post_id not in ids:
                 continue
             sent = sentences(p.text)
+            if ctx["cfg"].research_mode == "buyer":
+                for sentence in sent:
+                    for category, stage, rx in BUYER_PATTERNS:
+                        if re.search(rx, sentence, re.I):
+                            buyers.append({"post_id": p.post_id, "category": category, "stage": stage,
+                                           "role": "unknown", "quote": sentence, "theme": "mock " + category})
             contra = [s for s in sent if CONTRA.search(s)]
             pain = [s for s in sent if PAIN.search(s) and s not in contra]
             for stance, pool in (("supports", pain[:1]), ("contradicts", contra[:1])):
                 for s in pool:
                     sigs.append(self._signal(p, s, stance, sent))
-        return {"signals": sigs}
+        return {"signals": sigs, "buyer_signals": buyers[:12]}
 
     def _signal(self, p, s, stance, sent):
         text = p.text

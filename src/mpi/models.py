@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -35,10 +35,16 @@ class RetrievalStatus(str, Enum):
 
 
 class AudienceLabel(str, Enum):
-    EXPLICIT_FOUNDER = "explicit_founder"  # contributor states they are a founder/building a startup
-    LIKELY_FOUNDER = "likely_founder"  # strong contextual signals but no explicit statement
-    UNVERIFIED = "unverified"  # could be target audience; insufficient evidence
-    NOT_TARGET = "not_target"  # clearly outside target audience (e.g. enterprise marketer, vendor)
+    CONFIRMED_TARGET = "confirmed_target"
+    LIKELY_TARGET = "likely_target"
+    UNVERIFIED = "unverified"
+    NOT_TARGET = "not_target"
+
+    @classmethod
+    def _missing_(cls, value):
+        # Read historical records; the old labels do not establish eligibility
+        # for a different audience. Start a fresh run after changing audience.
+        return {"explicit_founder": cls.CONFIRMED_TARGET, "likely_founder": cls.LIKELY_TARGET}.get(value)
 
 
 class Stance(str, Enum):
@@ -131,6 +137,11 @@ class ContributorClassification(BaseModel):
 
 # ---------------------------------------------------------------- evidence
 
+BuyerCategory = Literal["problem", "trigger", "desired_outcome", "current_alternative", "attraction",
+                        "anxiety", "selection_criteria", "proof", "decision", "realised_value"]
+BuyerStage = Literal["recognition", "exploration", "evaluation", "decision", "experience", "unknown"]
+BuyerRole = Literal["end_user", "champion", "economic_buyer", "technical_evaluator", "unknown"]
+
 
 class ObservedFacts(BaseModel):
     """Only what the contributor explicitly stated."""
@@ -168,6 +179,11 @@ class EvidenceRecord(BaseModel):
     audience_label: AudienceLabel = AudienceLabel.UNVERIFIED
     audience_evidence: Optional[str] = None
     stance: Stance = Stance.SUPPORTS
+    # Buyer-language records are neutral, never pain support/counter-evidence.
+    buyer_category: Optional[BuyerCategory] = None
+    buyer_stage: BuyerStage = "unknown"
+    buyer_role: BuyerRole = "unknown"
+    buyer_theme: Optional[str] = None  # analyst label, not a quotation
     job_to_be_done: Optional[str] = None
     problem: str
     trigger_circumstances: Optional[str] = None
@@ -198,8 +214,11 @@ class EvidenceRecord(BaseModel):
     def usable(self) -> bool:
         return (
             self.duplicate_of is None
-            and self.review_status != ReviewStatus.REJECTED
-            and self.quote_status != QuoteStatus.NOT_FOUND
+            and self.review_status in (ReviewStatus.NOT_NEEDED, ReviewStatus.APPROVED)
+            and self.quote_status == QuoteStatus.EXACT
+            and self.audience_label != AudienceLabel.NOT_TARGET
+            and (self.audience_label == AudienceLabel.CONFIRMED_TARGET
+                 or self.review_status == ReviewStatus.APPROVED)
         )
 
 

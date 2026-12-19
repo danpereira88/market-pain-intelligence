@@ -25,3 +25,6 @@ dist/
 demo-output/
 extraction_eval.csv
 projects/
+
+# Authorised first-party inputs; keep exports in ignored data/
+private-inputs/
